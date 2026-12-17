@@ -9,6 +9,7 @@
 - 사용자 확정 범위: 메모리 가용성 추가 시험과 기존 005/007 검증·수정은 종료한다. 두 spec 파일은 변경하지 않았다. 마지막 실행은 로컬 결과 7 passed·2 failed·1 중단이며 전체 통과 아님. 사용자 중단 뒤 번호 2 block API는 200 응답. 번호 1은 DB에서 blocked 확인.
 - 현재 종료 상태: 팜 에뮬레이터 2대·이번 RWA API·rwa-farm-postgres 모두 종료 확인. Docker Desktop 및 다른 프로젝트 서비스는 유지, 볼륨·설정·APK·Git 제외 로그 보존.
 - 최종 검사: 2026-12-17 05:21:35 UTC 등록 verify에서 회귀 9개 skip 0·타입·헤더·비밀값·Node audit·PowerShell/JS SAST 통과. Dart SAST·pubspec/Gradle 의존성 미지원만 남아 security known_gaps_only exit 3, verify exit 1(전체 통과 아님). diff --check·handoff-check exit 0. 추가 업무 테스트·자원 실험은 재개하지 않는다.
+- 커밋: `5111bdc66683adc0d74c5cf73507f124bb772de3`, `feat: add local Android device farm (REQ-0002)`, 기여 Codex. 저장된 REQ·Co-authored-by 확인 완료. 이 결과를 문서 커밋으로 기록한 뒤 함께 origin/main에 푸시한다. 최종 전송 여부는 원격 HEAD와 최종 보고를 기준으로 확인한다.
 
 ## 초기 단계 기록 — REQ-0002 Android 팜 구현·실제 동시 세션 확인
 

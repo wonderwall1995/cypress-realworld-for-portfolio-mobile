@@ -26,3 +26,5 @@
 ## 세션 이력
 
 [sessions/](sessions/)에서 시각·도구별 기록을 확인한다.
+
+- 코드·버전 커밋: `5111bdc66683adc0d74c5cf73507f124bb772de3` (REQ-0002, 기여 Codex). 기록 커밋과 함께 origin/main으로 푸시한다.
