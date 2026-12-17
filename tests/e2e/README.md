@@ -37,7 +37,10 @@
 
 | 명령 (루트에서) | 하는 일 |
 | --- | --- |
-| `pnpm test` | 준비를 점검하고 열 개를 차례대로 |
+| `pnpm test` | 준비를 점검하고 선택한 단말 한 대에서 열 개를 차례대로 |
+| `pnpm farm:test` | 팜 단말 여러 대에 spec을 나눠 병렬 실행 ([준비·자원 한도](../../docs/device-farm.md)) |
+| `pnpm farm:run` | 번호 서버와 연결한 전체 병렬 실행 |
+| `pnpm farm:smoke` | API·DB·APK 없이 팜 단말의 동시 Appium 세션 검사 |
 | `pnpm test --spec 003` | 이름에 003이 든 것만 |
 | `pnpm test --spec 002 --spec 003` | 둘만 |
 | `pnpm test:run` | **정식 실행.** 번호 서버에서 번호와 값을 받아 전부 돌리고, 끝나면 알린다 |
@@ -64,7 +67,7 @@
 
 ## 버전의 짝
 
-설정(`wdio.conf.ts`)과 설치는 저장소 루트에 있다. Wdio 10.2는 Appium 3을 받는다(4는 아니다). 루트 `pnpm-workspace.yaml`의 `nodeLinker: hoisted`는 필요하다: 기본 설치는 경로가 너무 길어 `adb`가 Appium의 도우미 앱을 열지 못한다.
+설정(`wdio.conf.ts`)과 설치는 저장소 루트에 있다. 현재 고정 버전은 Wdio 10.2·Appium 4.1·UiAutomator2 10.7이며 Android 13 두 대의 실제 동시 세션을 확인했다. 이전 Appium 3 설명은 업그레이드 전 기록이다. 루트 `pnpm-workspace.yaml`의 `nodeLinker: hoisted`는 필요하다: 기본 설치는 경로가 너무 길어 `adb`가 Appium의 도우미 앱을 열지 못한다.
 
 ## 아직 없는 것
 

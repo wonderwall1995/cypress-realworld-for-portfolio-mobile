@@ -2,6 +2,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { parseDevices } from "./farm/pool";
 
 const APP = "io.github.wonderwall1995.cypress_realworld_for_personal_portfolio_mobile";
 const ENV = join(import.meta.dirname, ".env");
@@ -40,15 +41,19 @@ try {
 }
 
 // 4) 기기와 앱
-const devices = adb("devices").split("\n").filter((line) => /\tdevice\s*$/.test(line));
+const connected = adb("devices").split("\n").flatMap((line) => /^(\S+)\s+device\s*$/.exec(line)?.[1] ?? []);
+const devices = process.env.E2E_FARM_DEVICES ? parseDevices(process.env.E2E_FARM_DEVICES)
+  : process.env.ANDROID_SERIAL ? [process.env.ANDROID_SERIAL] : connected;
 if (devices.length === 0) {
-  problems.push("켜진 에뮬레이터가 없습니다. pnpm device:start 를 돌리세요.");
-} else if (devices.length > 1) {
-  problems.push(`기기가 ${devices.length}대입니다. 하나만 켜 두세요.`);
-} else if (adb("shell", "getprop", "sys.boot_completed").trim() !== "1") {
-  problems.push("에뮬레이터가 아직 켜지는 중입니다. 잠시 뒤 다시 하세요.");
-} else if (!adb("shell", "pm", "list", "packages", APP).includes(APP)) {
-  problems.push("앱이 깔려 있지 않습니다. pnpm build 와 pnpm start 를 돌리세요.");
+  problems.push("켜진 단말이 없습니다. pnpm farm:start 또는 pnpm device:start 를 돌리세요.");
+} else if (devices.length > 1 && !process.env.E2E_FARM_DEVICES) {
+  problems.push(`기기가 ${devices.length}대입니다. ANDROID_SERIAL을 지정하거나 pnpm farm:test를 사용하세요.`);
+} else {
+  for (const id of devices) {
+    if (!connected.includes(id)) problems.push(`${id}: 연결·승인되지 않은 단말입니다.`);
+    else if (adb("-s", id, "shell", "getprop", "sys.boot_completed").trim() !== "1") problems.push(`${id}: 부팅 중입니다.`);
+    else if (!adb("-s", id, "shell", "pm", "list", "packages", APP).includes(APP)) problems.push(`${id}: 앱이 없습니다. pnpm farm:install 또는 pnpm start를 실행하세요.`);
+  }
 }
 
 if (problems.length > 0) {

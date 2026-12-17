@@ -113,10 +113,11 @@ try {
   }
 
   // 시험을 돌린다. 값에는 비밀번호가 있으므로 화면에 찍지 않고 환경 값으로만 넘긴다
-  const child = spawn("npx", ["wdio", "run", "wdio.conf.ts"], {
+  const farm = Boolean(process.env.E2E_FARM_DEVICES);
+  const child = spawn(farm ? process.execPath : "npx", farm ? ["--import", "tsx", join(HERE, "farm/cli.ts"), "execute"] : ["wdio", "run", "wdio.conf.ts"], {
     cwd: ROOT,
     stdio: "inherit",
-    shell: true,
+    shell: !farm,
     env: {
       ...process.env,
       TEST_RUN_FIXTURES: JSON.stringify(run.fixtures),

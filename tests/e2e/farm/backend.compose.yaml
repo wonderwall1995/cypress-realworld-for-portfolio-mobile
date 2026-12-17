@@ -1,0 +1,7 @@
+# Combine with the sibling web project's docker-compose.yml.
+# A dedicated project name keeps the old RWA data volume intact.
+services:
+  postgres:
+    container_name: rwa-farm-postgres
+    ports: !override
+      - "127.0.0.1:57232:5432"

@@ -1,0 +1,14 @@
+{
+  "api": 33,
+  "count": 2,
+  "memoryMb": 1536,
+  "cores": 2,
+  "gpu": "software",
+  "reserveMb": 2048,
+  "overheadMb": 3072,
+  "maxWorkers": 2,
+  "port": 5580,
+  "appiumPort": 4740,
+  "systemPort": 8240,
+  "mjpegPort": 7840
+}

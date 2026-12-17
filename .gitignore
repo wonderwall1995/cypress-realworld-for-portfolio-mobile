@@ -26,6 +26,7 @@ DerivedData/
 # test output
 tests/e2e/logs/
 tests/e2e/allure-results/
+docs/ai/verification.json
 
 .DS_Store
 .idea/

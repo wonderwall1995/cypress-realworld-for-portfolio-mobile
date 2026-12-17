@@ -20,10 +20,22 @@ let depth = 0;
 // 이 도구가 있는 파일 이름: step 을 부른 첫 파일
 const callerFile = () => {
   for (const line of (new Error().stack ?? "").split("\n").slice(1)) {
-    const file = /([^/\\()]+\.ts)(\?[^:]*)?:\d+:\d+/.exec(line)?.[1];
+    const file = stackFile(line);
     if (file && file !== "step.ts") return basename(file);
   }
   return "unknown";
+};
+
+/** 중첩 반복 정규식 없이 Windows·POSIX·tsx 쿼리가 있는 호출 위치를 읽는다. */
+export const stackFile = (line: string): string | undefined => {
+  const location = line.trim().replace(/\)$/, "");
+  const end = location.lastIndexOf(".ts");
+  if (end < 0) return undefined;
+  const [query, row, column, extra] = location.slice(end + 3).split(":");
+  if (extra !== undefined || (query !== "" && !query.startsWith("?")) || !/^\d+$/.test(row ?? "") || !/^\d+$/.test(column ?? "")) return undefined;
+  const prefix = location.slice(0, end + 3);
+  const start = Math.max(prefix.lastIndexOf("/"), prefix.lastIndexOf("\\"), prefix.lastIndexOf("("));
+  return start >= 0 ? prefix.slice(start + 1) : prefix.replace(/^at /, "");
 };
 
 /**

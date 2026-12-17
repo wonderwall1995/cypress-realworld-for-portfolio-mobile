@@ -2,6 +2,22 @@
   "schema_version": 1,
   "checks": [
     {
+      "name": "device farm scheduler regression",
+      "argv": ["node", "--import", "tsx", "--test", "tests/e2e/farm/pool.test.ts"],
+      "timeout_seconds": 60,
+      "allow_skips": false
+    },
+    {
+      "name": "e2e TypeScript check",
+      "argv": ["node", "node_modules/typescript/bin/tsc", "-p", "tests/e2e"],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "spec header check",
+      "argv": ["node", "tests/e2e/check-header.mjs"],
+      "timeout_seconds": 60
+    },
+    {
       "name": "required security scans",
       "argv": ["python", "../../scripts/harness.py", "security", "."],
       "timeout_seconds": 900

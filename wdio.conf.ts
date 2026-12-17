@@ -4,6 +4,8 @@ import { browser } from "@wdio/globals";
 import { closeDb } from "./tests/e2e/db/client";
 import { keepOutcome, outcomeOf, sendOutcome } from "./tests/e2e/fixture/run-results";
 import { StepRecord, takeStepRecords } from "./tests/e2e/fixture/step";
+import { settings } from "./tests/e2e/farm/host";
+import { positiveInteger } from "./tests/e2e/farm/pool";
 
 const E2E = join(__dirname, "tests", "e2e");
 
@@ -30,6 +32,15 @@ const takeSteps = () => {
 // 정식 실행(test-run.ts)의 기록. 시험이 끝나도 정리(afterEach)의 도구까지 모은 뒤에 보낸다
 let startedAt = 0;
 let ended: { test: TestInfo; result: TestEnd; steps: StepRecord[] } | undefined;
+const farm = process.env.E2E_FARM_SLOT !== undefined;
+const slot = farm ? positiveInteger(Number(process.env.E2E_FARM_SLOT) + 1, "farm slot", 8) - 1 : 0;
+const pool = settings();
+const smoke = process.env.E2E_FARM_SMOKE === "1";
+const port = farm ? pool.appiumPort + slot : 4733;
+const farmSpecs: unknown = farm ? JSON.parse(process.env.E2E_FARM_SPECS ?? "[]") : undefined;
+if (farm && (!Array.isArray(farmSpecs) || !farmSpecs.length || farmSpecs.some((file) => typeof file !== "string" || !/^tests\/e2e\/(?:[0-9]{3}-[\w-]+\.spec\.ts|farm\/smoke\.spec\.ts)$/.test(file)))) {
+  throw new Error("팜 spec 목록이 올바르지 않습니다.");
+}
 interface TestInfo {
   title: string;
   file: string;
@@ -55,21 +66,24 @@ const recordEnded = async () => {
 
 export const config = {
   runner: "local",
-  specs: ["./tests/e2e/[0-9][0-9][0-9]-*.spec.ts"], // 번호로 시작하는 파일만 시험이다
-  maxInstances: 1, // 에뮬레이터가 하나라서 차례대로 돈다
+  specs: farm ? farmSpecs as string[] : ["./tests/e2e/[0-9][0-9][0-9]-*.spec.ts"],
+  maxInstances: 1, // 단말마다 1세션. 팜 부모가 서로 다른 spec을 여러 단말에 배정한다.
   logLevel: "warn",
   waitforTimeout: 15_000,
   framework: "mocha",
   mochaOpts: { timeout: 8 * 60_000 },
   reporters: ["spec"],
-  services: [["appium", { command: "appium", args: { port: 4733 } }]],
-  port: 4733,
+  services: [["appium", { command: "appium", args: { address: "127.0.0.1", port }, logPath: farm ? join(process.env.E2E_FARM_ARTIFACTS ?? LOGS, `appium-${slot}`) : undefined }]],
+  hostname: "127.0.0.1",
+  port,
   capabilities: [
     {
       platformName: "Android",
       "appium:automationName": "UiAutomator2",
-      "appium:appPackage": PKG,
-      "appium:appActivity": ".MainActivity",
+      "appium:appPackage": smoke ? "com.android.settings" : PKG,
+      "appium:appActivity": smoke ? ".Settings" : ".MainActivity",
+      ...(process.env.ANDROID_SERIAL ? { "appium:udid": process.env.ANDROID_SERIAL } : {}),
+      ...(farm ? { "appium:systemPort": pool.systemPort + slot, "appium:mjpegServerPort": pool.mjpegPort + slot } : {}),
       "appium:noReset": true, // 앱의 데이터는 openApp 도구가 테스트마다 비운다
       "appium:forceAppLaunch": true,
       "appium:disableIdLocatorAutocompletion": true,

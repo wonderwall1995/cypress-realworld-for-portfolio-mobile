@@ -48,8 +48,17 @@ export const readVersionName = (dump: string) => {
 
 /** 기기에 깔린 앱의 버전과 지문 */
 const installedApp = () => {
-  const { stdout } = spawnSync("adb", ["shell", "dumpsys", "package", APP], { encoding: "utf8", timeout: 15_000 });
-  return readVersionName(stdout ?? "");
+  const devices: string[] = process.env.E2E_FARM_DEVICES ? JSON.parse(process.env.E2E_FARM_DEVICES) : [];
+  const serial = process.env.ANDROID_SERIAL;
+  const dumps = (devices.length ? devices : [serial]).map((id) => {
+    const { stdout, status } = spawnSync("adb", [...(id ? ["-s", id] : []), "shell", "dumpsys", "package", APP], { encoding: "utf8", timeout: 15_000 });
+    if (devices.length && status !== 0) throw new Error("팜 단말의 앱 버전을 읽지 못했습니다.");
+    return readVersionName(stdout ?? "");
+  });
+  if (devices.length && dumps.some((item) => !item.target || item.target !== dumps[0].target || item.targetVersion !== dumps[0].targetVersion)) {
+    throw new Error("정식 팜 실행에는 모든 단말에 pnpm build로 만든 동일 버전의 앱을 설치해야 합니다.");
+  }
+  return dumps[0];
 };
 
 /** 번호를 열 때 서버에 알리는 것. 알 수 없는 것은 비운다 */

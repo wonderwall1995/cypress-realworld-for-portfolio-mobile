@@ -1,6 +1,6 @@
 {
   "name": "cypress-realworld-for-personal-portfolio-mobile",
-  "version": "0.102.0",
+  "version": "0.103.0",
   "private": true,
   "license": "MIT",
   "scripts": {
@@ -17,6 +17,18 @@
     "test:types": "tsc -p tests/e2e",
     "test:generate": "prisma generate --schema tests/e2e/db/schema.prisma",
     "test:run": "tsx tests/e2e/test-run.ts",
+    "farm:doctor": "tsx tests/e2e/farm/cli.ts doctor",
+    "farm:db:start": "docker compose --project-name rwa-mobile-farm --env-file ../cypress-realworld-for-portfolio/.env -f ../cypress-realworld-for-portfolio/docker-compose.yml -f tests/e2e/farm/backend.compose.yaml up -d --wait postgres",
+    "farm:db:stop": "docker compose --project-name rwa-mobile-farm --env-file ../cypress-realworld-for-portfolio/.env -f ../cypress-realworld-for-portfolio/docker-compose.yml -f tests/e2e/farm/backend.compose.yaml stop postgres",
+    "farm:api": "pnpm --dir ../cypress-realworld-for-portfolio start:api",
+    "farm:setup": "tsx tests/e2e/farm/cli.ts setup",
+    "farm:start": "tsx tests/e2e/farm/cli.ts start",
+    "farm:stop": "tsx tests/e2e/farm/cli.ts stop",
+    "farm:install": "tsx tests/e2e/farm/cli.ts install",
+    "farm:test": "tsx tests/e2e/farm/cli.ts test",
+    "farm:run": "tsx tests/e2e/farm/cli.ts run",
+    "farm:smoke": "tsx tests/e2e/farm/cli.ts smoke",
+    "farm:check": "node --import tsx --test tests/e2e/farm/pool.test.ts",
     "release:build": "node tools/release.mts build",
     "release:secrets": "node tools/release-secrets.mts"
   },
