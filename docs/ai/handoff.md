@@ -1,5 +1,16 @@
 # 인수인계
 
+## 2026-12-17 Codex — REQ-0003 README 불필요한 서술 삭제
+
+- 작업·세션: [REQ-0003](tasks/REQ-0003/README.md), [Codex 세션](tasks/REQ-0003/sessions/2026-12-17_053703_UTC_codex_0847aa1e.md).
+- 목표·기준: README 지정 섹션과 본문 삭제 후 커밋·푸시. main `8b33e97f438ae71a817214310e24d2292c72d6fa`, 시작 시 clean. 아래 과거 미커밋 설명은 이전 시점 기록이다.
+- 완료 변경: README.md의 문제 프레임, 설계, 아쉬운 점, 회고 (KPT) 삭제와 작업 기록. 제품 코드 변경 없음.
+- 검증: git diff --check exit 0, README diff 직접 검토, 전체 프로젝트 README 42개 대상 헤더 잔존 0. security: known_gaps_only; failures=없음; known_gaps=dependency-coverage, dart-sast.
+- 미검증: 문서 삭제 작업이므로 verify·빌드·앱 실행·브라우저 렌더링은 재실행하지 않음. 과거 verification은 이번 변경 검증이 아님.
+- 실패·제약: 기존 보안 발견·분석 미지원은 별도이며 통과로 보지 않는다. 무관한 코드·이력 변경 없음.
+- 현재 상태·다음 시작점: README 커밋 `6d47f4a85c15d6ffb3a467e458da9c9727e1279f` 완료. 기록 커밋 후 함께 origin/main 푸시 진행. 해시·원격 확인은 본 세션 후속 기록과 하네스 REQ-0015에서 확인한다.
+
+
 ## 2026-12-17 Codex — REQ-0002 최종 범위 확정·종료·버전 업
 
 - 작업·세션: [REQ-0002](tasks/REQ-0002/README.md), [같은 Codex 세션](tasks/REQ-0002/sessions/2026-12-17_040750_UTC_codex_0c7a13c5.md). 아래 초기 기록의 API·DB 미검증 상태는 이번 완료 내용으로 대체한다.
