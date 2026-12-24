@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/session.dart';
 import '../../core/test_id.dart';
 
-enum MoneyKind { deposit, transfer }
+enum MoneyKind { deposit, transfer, loan, repayment, autoTransfer }
 
 /// What was sent without an answer, by kind: a short text for the user.
 ///

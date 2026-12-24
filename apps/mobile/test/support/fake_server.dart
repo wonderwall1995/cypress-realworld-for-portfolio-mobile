@@ -187,6 +187,75 @@ class FakeServer {
   /// Status code for `POST /bankTransfers` (null = the real rules below).
   int? moveMoneyStatus;
 
+  /// The signed-in user's loans, newest first, and their repayments by loan id.
+  final List<Map<String, dynamic>> loans = [];
+  final Map<String, List<Map<String, dynamic>>> repayments = {};
+
+  /// The signed-in user's automatic transfers, newest first, and their runs by id.
+  final List<Map<String, dynamic>> autoTransfers = [];
+  final Map<String, List<Map<String, dynamic>>> autoTransferRuns = {};
+
+  /// A refusal (400) of `POST /loans/:id/repayments` and `POST /autoTransfers`.
+  String? loanRefusal;
+  String? autoTransferRefusal;
+
+  ResponseBody? _loansAndAutoTransfers(RequestOptions o, String key) {
+    final parts = o.path.split('/');
+    if (key == 'GET /loans/options') {
+      return jsonBody(200, {
+        'products': [
+          {'id': 'mortgage', 'name': '주택담보대출', 'maxDollars': 500000, 'annualRateBp': 380},
+          {'id': 'credit', 'name': '신용대출', 'maxDollars': 50000, 'annualRateBp': 590},
+        ],
+        'banks': [
+          {'name': 'KP국민은행'},
+          {'name': '신환은행'},
+        ],
+      });
+    }
+    if (key == 'GET /loans') return jsonBody(200, {'loans': [...loans]});
+    if (key == 'POST /loans') {
+      final body = o.data as Map<String, dynamic>;
+      final loan = testLoan(
+        'loan${_nextId++}',
+        product: body['product'] as String,
+        bank: body['bankName'] as String,
+        dollars: body['amount'] as int,
+        remaining: (body['amount'] as int) * 100,
+      );
+      loans.insert(0, loan);
+      return jsonBody(201, {'loan': loan});
+    }
+    if (parts.length == 4 && parts[1] == 'loans') {
+      if (o.method == 'GET') return jsonBody(200, {'repayments': repayments[parts[2]] ?? const <Object>[]});
+      if (loanRefusal != null) return jsonBody(400, {'error': loanRefusal});
+      final loan = loans.firstWhere((l) => l['id'] == parts[2]);
+      loan['remaining'] = (loan['remaining'] as int) - ((o.data as Map<String, dynamic>)['amount'] as int) * 100;
+      return jsonBody(201, {'loan': loan});
+    }
+    if (key == 'GET /autoTransfers') return jsonBody(200, {'autoTransfers': [...autoTransfers]});
+    if (key == 'POST /autoTransfers') {
+      if (autoTransferRefusal != null) return jsonBody(400, {'error': autoTransferRefusal});
+      final body = o.data as Map<String, dynamic>;
+      autoTransfers.insert(
+        0,
+        testAutoTransfer('auto${_nextId++}', kind: body['kind'] as String, day: body['dayOfMonth'] as int),
+      );
+      return jsonBody(201, {'autoTransfer': autoTransfers.first});
+    }
+    if (parts.length == 4 && parts[1] == 'autoTransfers') {
+      return jsonBody(200, {'runs': autoTransferRuns[parts[2]] ?? const <Object>[]});
+    }
+    if (o.method == 'DELETE' && parts.length == 3 && parts[1] == 'autoTransfers') {
+      final auto = autoTransfers.firstWhere((a) => a['id'] == parts[2]);
+      auto
+        ..['status'] = 'canceled'
+        ..['nextRunOn'] = null;
+      return ResponseBody.fromString('', 204);
+    }
+    return null;
+  }
+
   /// The open `GET /notifications/stream` connections (Server-Sent Events).
   final List<StreamController<List<int>>> streams = [];
 
@@ -519,6 +588,8 @@ class FakeServer {
       profile.addAll((o.data as Map<String, dynamic>));
       return ResponseBody.fromString('', 204);
     }
+    final loanAnswer = _loansAndAutoTransfers(o, key);
+    if (loanAnswer != null) return loanAnswer;
     if (o.method == 'GET' && o.path == '/bankTransfers') {
       return failTransfers
           ? jsonBody(500, {'error': 'boom'})
@@ -666,3 +737,42 @@ class FakeServer {
     return jsonBody(404, {'error': 'not found: $key'});
   }
 }
+
+/// A loan account of $[dollars] at 5.9% for 12 months. [remaining] is in cents.
+Map<String, dynamic> testLoan(
+  String id, {
+  String product = 'credit',
+  String bank = '신환은행',
+  int dollars = 1000,
+  int interest = 5900,
+  required int remaining,
+}) =>
+    {
+      'id': id,
+      'product': product,
+      'bankName': bank,
+      'accountNumber': '123456789012',
+      'amount': dollars * 100,
+      'termMonths': 12,
+      'annualRateBp': 590,
+      'interest': interest,
+      'remaining': remaining,
+      'createdAt': '2026-12-24T03:00:00.000Z',
+    };
+
+Map<String, dynamic> testAutoTransfer(
+  String id, {
+  String kind = 'transfer',
+  int day = 31,
+  String status = 'active',
+}) =>
+    {
+      'id': id,
+      'kind': kind,
+      'amount': 10000,
+      'dayOfMonth': day,
+      'memo': '월세',
+      'status': status,
+      'nextRunOn': status == 'active' ? '2027-01-31' : null,
+      'targetName': 'Park Bob · Other Bank ····5555',
+    };

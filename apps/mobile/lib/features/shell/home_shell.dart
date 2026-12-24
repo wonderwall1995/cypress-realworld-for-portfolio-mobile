@@ -220,6 +220,26 @@ class HomeShell extends ConsumerWidget {
                 ),
               ),
               const Divider(height: 1),
+              for (final item in const [
+                (id: 'sidenav-loans', label: '대출', icon: Icons.request_quote_outlined, path: '/loans'),
+                (
+                  id: 'sidenav-auto-transfers',
+                  label: '자동이체',
+                  icon: Icons.event_repeat_outlined,
+                  path: '/auto-transfers',
+                ),
+              ])
+                TestId(
+                  item.id,
+                  child: ListTile(
+                    leading: Icon(item.icon),
+                    title: Text(item.label),
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      context.push(item.path);
+                    },
+                  ),
+                ),
               TestId(
                 'sidenav-user-settings',
                 child: ListTile(
