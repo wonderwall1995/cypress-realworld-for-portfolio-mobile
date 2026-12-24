@@ -16,7 +16,7 @@
 
 ## 현재 상태·다음 시작점
 
-수정과 검증 완료, 미커밋. 다음: 사용자가 정하면 PR #8 브랜치에 커밋·푸시.
+수정과 검증 완료. [PR #9](https://github.com/wonderwall1995/cypress-realworld-for-portfolio-mobile/pull/9)가 열려 있다(base는 PR #8의 `feat/loan-auto-transfer`). 병합은 사용자가 정한다.
 
 ## 세션 이력
 
