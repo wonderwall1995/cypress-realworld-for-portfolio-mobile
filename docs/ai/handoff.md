@@ -6,14 +6,14 @@
 - 목표: 웹 PR #16의 대출과 자동이체를 App에 만들고 PR을 병합 없이 연다.
 - 작업 폴더·브랜치·기준 커밋: 저장소 루트, `feat/loan-auto-transfer`, 기준 main `7d104c4`, 기능 커밋 `c6226a3`.
 - 진행 상태: 완료. PR [#8](https://github.com/wonderwall1995/cypress-realworld-for-portfolio-mobile/pull/8) 열림, main 병합 안 함.
-- 결정 사항: 목록과 등록 화면을 나눈다. 식별자는 웹과 같다. 서버는 웹 [PR #16](https://github.com/wonderwall1995/cypress-realworld-for-portfolio/pull/16)이 있어야 한다. 버전 상향 없음.
+- 결정 사항: 목록과 등록 화면을 나눈다. 식별자는 웹과 같다. 서버는 웹 [PR #16](https://github.com/wonderwall1995/cypress-realworld-for-portfolio/pull/16)이 있어야 한다. 버전은 0.104로 올렸다.
 - 완료한 변경: 화면·통신·위젯 테스트·E2E·문서. 목록은 세션 기록 참조.
 - 미커밋 파일·사용자 기존 변경: 기존 사용자 변경 없음. `docs/ai/verification.json`은 커밋하지 않음.
 - 검증 명령·결과: flutter test 586 통과, 010~013 E2E 통과, 000~009는 8 통과·2 실패(005·007, 이전과 같은 실패).
 - 미검증 항목·제약: 실제 휴대폰, iOS, release 빌드, 배포 서버, 정식 실행, 앱 내 시연.
 - 시도했지만 안 된 것: `pnpm farm:api`는 pnpm 버전 차이로 실패. 웹 저장소에서 `pnpm start:api`를 직접 실행한다.
-- 남은 작업: 버전 상향 여부와 011~013의 최종 번호(사용자), 005·007과 `farm:api`(별도 작업).
-- 다음 시작점: PR #8. E2E는 `rwa-farm-postgres`와 웹 `feat/loan`의 API를 켠 뒤 `pnpm farm:start`, `pnpm farm:test`.
+- 남은 작업: 다음 REQ에서 005·007 실패 해결(사용자 결정). 011~013의 최종 번호(사용자), `farm:api`(별도 작업).
+- 다음 시작점: 005·007 해결을 위한 새 REQ. 거래 목록에서 `transaction-item-<id>`를 찾지 못하는 원인부터 본다. PR #8. E2E는 `rwa-farm-postgres`와 웹 `feat/loan`의 API를 켠 뒤 `pnpm farm:start`, `pnpm farm:test`.
 
 ## 2026-12-17 Codex — REQ-0003 README 불필요한 서술 삭제
 
