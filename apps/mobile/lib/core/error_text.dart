@@ -10,9 +10,8 @@ String serverRefusalText(ApiException e, {required String base}) {
   if (e.failure == ApiFailure.notSent) return connectionFailedText;
   if (e.resultUnknown) return resultUnknownText;
   final reason = e.serverMessage ?? '';
-  for (final entry in _table) {
-    if (reason.contains(entry.key)) return entry.value;
-  }
+  final known = knownReasonText(reason);
+  if (known != null) return known;
   for (final error in e.fieldErrors) {
     final text = _fields[error.field];
     if (text != null) return text;
@@ -20,6 +19,10 @@ String serverRefusalText(ApiException e, {required String base}) {
   if (e.statusCode == 429) return tooManyRequestsText;
   return reason.isEmpty || e.fieldErrors.isNotEmpty ? '$base.' : '$base ($reason)';
 }
+
+/// The Korean sentence for a reason of the server, or null when it is not in the table.
+String? knownReasonText(String reason) =>
+    _table.where((entry) => reason.contains(entry.key)).firstOrNull?.value;
 
 /// The request did not reach the server, so nothing was done.
 const connectionFailedText = '서버에 연결할 수 없어 처리하지 못했습니다. 잠시 뒤 다시 시도하세요';
@@ -65,6 +68,11 @@ const _table = <MapEntry<String, String>>[
   MapEntry('not your bank account', '선택한 계좌를 사용할 수 없습니다'),
   MapEntry('was deleted', '삭제된 계좌입니다'),
   MapEntry('two different bank accounts', '서로 다른 계좌를 선택해 주세요'),
+  MapEntry('already repaid', '이미 상환이 끝난 대출입니다'),
+  MapEntry('auto transfer not found', '자동이체를 찾을 수 없습니다'),
+  MapEntry('loan not found', '대출을 찾을 수 없습니다'),
+  MapEntry('unknown loan', '대출 상품을 다시 선택해 주세요'),
+  MapEntry('too many wrong passwords', '비밀번호를 여러 번 틀렸습니다. 10분 뒤에 다시 시도하세요'),
   MapEntry('amount must be', '금액이 올바르지 않습니다'),
   MapEntry('choose my bank account', '은행 계좌를 선택해 주세요'),
   MapEntry("choose the receiver's bank account", '은행 계좌를 선택해 주세요'),

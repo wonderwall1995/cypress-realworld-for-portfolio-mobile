@@ -8,8 +8,12 @@ import '../features/auth/offline_page.dart';
 import '../features/auth/signin_page.dart';
 import '../features/auth/signup_page.dart';
 import '../features/auth/splash_page.dart';
+import '../features/auto_transfers/auto_transfer_new_page.dart';
+import '../features/auto_transfers/auto_transfers_page.dart';
 import '../features/bank_accounts/bank_account_new_page.dart';
 import '../features/bank_accounts/bank_accounts_page.dart';
+import '../features/loans/loan_new_page.dart';
+import '../features/loans/loans_page.dart';
 import '../features/notifications/notifications_page.dart';
 import '../features/settings/settings_page.dart';
 import '../features/shell/home_shell.dart';
@@ -59,6 +63,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/transaction/new',
         builder: (_, __) => const CreateTransactionPage(),
+      ),
+      GoRoute(path: '/loans', builder: (_, __) => const LoansPage()),
+      GoRoute(path: '/loans/new', builder: (_, __) => const LoanNewPage()),
+      GoRoute(path: '/auto-transfers', builder: (_, __) => const AutoTransfersPage()),
+      GoRoute(path: '/auto-transfers/new', builder: (_, __) => const AutoTransferNewPage()),
+      GoRoute(
+        path: '/auto-transfers/new/receiver',
+        builder: (_, __) => const AutoTransferReceiverPage(),
       ),
       GoRoute(path: '/about', builder: (_, __) => const AboutPage()),
       GoRoute(
