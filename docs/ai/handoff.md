@@ -1,5 +1,20 @@
 # 인수인계
 
+## 2026-12-24 Claude — REQ-0005 E2E 005·007 해결
+
+- 작업·세션: [REQ-0005](tasks/REQ-0005/README.md), [Claude 세션](tasks/REQ-0005/sessions/2026-12-24_115900_UTC_claude_5ae9669b.md).
+- 목표: PR #8 브랜치에서 005·007 E2E 실패를 고친다.
+- 작업 폴더·브랜치·기준 커밋: 저장소 루트, `feat/loan-auto-transfer`, `476bd58`.
+- 진행 상태: 수정과 검증 완료, 미커밋.
+- 결정 사항: 005·007 수정 제외를 [DEC-0001](decisions.md)로 대체. 앱 코드는 바꾸지 않는다.
+- 완료한 변경: `scroll-to.ts`의 미는 구역, 005·007의 거래 찾기, 문서.
+- 미커밋 파일·사용자 기존 변경: 이번 변경 전부 미커밋. 시작 시 사용자 변경 없음.
+- 검증 명령·결과: `pnpm farm:test` 000~013 14건 모두 통과(Android 13 에뮬레이터 1대). `pnpm test:types` 통과. harness verify는 실패(회귀·타입·머리말 통과, security failed): webdriverio의 간접 의존성 `parse5` 7.3.0(high 1건)과 `domutils` 3.2.2(high 2건, moderate 4건). 이번에 의존성 파일은 바꾸지 않았다. 고친 판이 메이저 버전(parse5 8.1.1, domutils 4.1.0)이라 별도 작업으로 남긴다. Dart SAST와 pubspec·Gradle은 미지원.
+- 미검증 항목·제약: 다른 화면 크기, 실제 휴대폰, 두 단말 병렬, 정식 실행.
+- 시도했지만 안 된 것: 없음.
+- 남은 작업: 커밋·푸시(사용자 결정). `parse5`·`domutils` 취약점(별도 작업). 011~013의 최종 번호, `farm:api`의 pnpm 버전 문제.
+- 다음 시작점: `git diff` 확인 뒤 PR #8 브랜치에 커밋. 에뮬레이터와 API는 껐고 `rwa-farm-postgres`는 시작 때처럼 켜 두었다.
+
 ## 2026-12-24 Claude — REQ-0004 App 대출과 자동이체
 
 - 작업·세션: [REQ-0004](tasks/REQ-0004/README.md), [Claude 세션](tasks/REQ-0004/sessions/2026-12-24_111703_UTC_claude_d4b27e3a.md).

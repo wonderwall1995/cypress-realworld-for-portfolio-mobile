@@ -122,10 +122,10 @@ describe("5. 거래 목록 필터", () => {
       await expectRowCountOnScreen(ROW, items.length);
       if (items.length === 0) await byId("transaction-list-empty").waitForDisplayed();
     };
-    // 거르지 않은 목록: 새 거래 둘이 위에 보인다. 다섯 건 모두는 처음과 끝에 한 번씩만 끝까지 밀어 본다 (오래 걸린다)
+    // 거르지 않은 목록: 새 거래 둘이 위에 있다. 작은 화면에는 한 줄만 들어오므로 밀어서 본다. 다섯 건 모두는 처음과 끝에 한 번씩만 끝까지 밀어 본다 (오래 걸린다)
     const expectUnfilteredOnScreen = async () => {
-      await byId(`${ROW}${gotBig.id}`).waitForDisplayed();
-      await byId(`${ROW}${gotSmall.id}`).waitForDisplayed();
+      await scrollTo(`${ROW}${gotBig.id}`);
+      await scrollTo(`${ROW}${gotSmall.id}`);
     };
     const expectEverythingOnScreen = async () => {
       await expectUnfilteredOnScreen();
