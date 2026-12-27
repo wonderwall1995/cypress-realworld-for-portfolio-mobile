@@ -1,5 +1,19 @@
 # 인수인계
 
+## 2026-12-27 Codex — REQ-0006 웹과 모바일 API 및 DB 공유
+
+- 작업·세션: [REQ-0006](tasks/REQ-0006/README.md), [세션](tasks/REQ-0006/sessions/2026-12-27_045038_UTC_codex_4df077c7.md)
+- 목표: 웹과 모바일 API 및 DB 공유, fix/e2e-transaction-list-scroll 2fb3d2a
+- 진행 상태: 구현 완료. PR #9 기준 브랜치 병합 e95193a. Android 단말에서 업무 흐름 검증이 남았다.
+- 결정 사항: 웹 Docker가 단일 API와 DB를 관리한다. 기존 모바일 볼륨 재사용. pnpm 버전 충돌은 웹 폴더에서 Corepack 실행으로 해결.
+- 완료한 변경: package.json의 팜 명령을 웹 Docker로 연결하고 backend.compose.yaml 삭제, docs/device-farm.md 갱신.
+- 미커밋 파일: 로컬 검사 결과 verification.json만 제외하고 인수인계 기록을 커밋한다.
+- 검증 명령·결과: python ../../scripts/harness.py verify . 팜 스케줄러·E2E TypeScript·헤더 검사 통과. 보안 검사 Node 의존성 실패, 의존성 범위 및 Dart 분석 미지원.
+- 미검증 항목·제약: 웹 docker:up과 모바일 farm:db:start·farm:api·farm:db:stop 성공. 웹 HTTP 200, checkAuth 401. API와 모바일 E2E에서 DB 이름과 PostgreSQL 시작 시각 일치, 읽기 전용 계정 조회 성공. 컨테이너 종료. Android E2E 미실행.
+- 시도했지만 안 된 것: 기존 웹 DB는 미초기화 상태였고 모바일 DB와 포트가 겹쳤다.
+- 남은 작업: Android 단말 업무 흐름 확인.
+- 다음 시작점: 웹 docker:up 후 모바일 단말 검증.
+
 ## 2026-12-24 Claude — REQ-0005 E2E 005·007 해결
 
 - 작업·세션: [REQ-0005](tasks/REQ-0005/README.md), [Claude 세션](tasks/REQ-0005/sessions/2026-12-24_115900_UTC_claude_5ae9669b.md).
