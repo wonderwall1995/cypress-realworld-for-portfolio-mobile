@@ -25,14 +25,13 @@ pnpm farm:stop
 
 ## 업무 spec 병렬 실행
 
-이 PC에는 후속 검증에서 로컬 API·DB 설정과 debug APK까지 준비했다. API 소스는 형제 저장소 `../cypress-realworld-for-portfolio/apps/api`를 사용한다. 기존 RWA 볼륨은 보존하고 Compose 프로젝트 `rwa-mobile-farm`, 컨테이너 `rwa-farm-postgres`, 호스트 포트 `127.0.0.1:57232`로 PostgreSQL을 분리했다. 기존 마이그레이션 15개를 적용했으며 E2E 사용자는 필요한 열의 SELECT 권한과 기본 읽기 전용 트랜잭션만 사용한다.
+웹과 모바일은 형제 저장소 `../cypress-realworld-for-portfolio`의 Docker API와 PostgreSQL을 함께 사용한다. 웹 루트의 `.env`에서 DB 포트와 볼륨을 정한다. 기존 팜 데이터를 쓰려면 이전 팜 DB를 중지한 뒤 웹 README의 외부 볼륨 설정을 따른다.
 
 ```powershell
-pnpm farm:db:start
 pnpm farm:api
 ```
 
-`farm:api`는 현재 API를 전경 실행한다. 이미 7202 API가 실행 중이면 중복으로 시작하지 않는다. `farm:db:stop`은 이 팜의 PostgreSQL만 중지하며 데이터 볼륨을 삭제하지 않는다. 최초 설정·읽기 계정 생성은 이번 PC에서 완료했지만 `.env`·APK는 Git 제외 대상이므로 다른 checkout에는 자동 복원되지 않는다. 번호 서버 비밀값·DB 비밀번호는 두 저장소의 로컬 설정에만 저장하고 코드·문서에는 남기지 않는다.
+`farm:api`와 `farm:db:start`는 모두 웹의 `docker:up`을 실행한다. 웹에서 이미 시작했다면 바로 테스트할 수 있다. `farm:db:stop`은 웹·API·DB를 모두 종료하므로 웹 사용자가 있는지 확인한다. `tests/e2e/.env`의 `E2E_DATABASE_URL`은 웹 DB와 같은 포트·DB 이름에 읽기 전용 계정으로 연결한다. 신규 DB의 계정 설정은 E2E README를 따른다.
 
 ```powershell
 pnpm build
