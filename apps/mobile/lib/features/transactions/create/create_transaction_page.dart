@@ -20,6 +20,7 @@ import '../transaction.dart';
 import '../transaction_widgets.dart';
 import 'create_transaction_controller.dart';
 import 'password_confirm_dialog.dart';
+import 'user_picker.dart';
 import 'user_summary.dart';
 
 /// "이체": choose a user, enter the amount and note, then done.
@@ -51,7 +52,7 @@ class CreateTransactionPage extends ConsumerWidget {
         body: SafeArea(
           top: false,
           child: switch (state.step) {
-            CreateStep.selectContact => const _SelectContactStep(),
+            CreateStep.selectContact => UserPicker(onSelected: controller.selectReceiver),
             CreateStep.payment => _PaymentStep(receiver: state.receiver!),
             CreateStep.complete => _CompleteStep(created: state.created!),
           },
@@ -97,118 +98,6 @@ class _StepHeader extends StatelessWidget {
 }
 
 // ---- Step 1: choose a user ------------------------------------------------
-
-class _SelectContactStep extends ConsumerStatefulWidget {
-  const _SelectContactStep();
-
-  @override
-  ConsumerState<_SelectContactStep> createState() => _SelectContactStepState();
-}
-
-class _SelectContactStepState extends ConsumerState<_SelectContactStep> {
-  final _search = TextEditingController();
-  Timer? _debounce;
-  String _query = '';
-
-  @override
-  void dispose() {
-    _debounce?.cancel();
-    _search.dispose();
-    super.dispose();
-  }
-
-  /// Search 200 ms after the user stops typing (same as the web).
-  void _onChanged(String text) {
-    _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 200), () {
-      if (mounted) setState(() => _query = text.trim());
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final users = ref.watch(usersProvider(_query));
-
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: TestId(
-            'user-list-search-input',
-            child: TextField(
-              controller: _search,
-              onChanged: _onChanged,
-              textInputAction: TextInputAction.search,
-              decoration: const InputDecoration(
-                hintText: '이름 또는 전화번호로 검색...',
-                prefixIcon: Icon(Icons.search),
-                border: OutlineInputBorder(),
-              ),
-            ),
-          ),
-        ),
-        Expanded(
-          child: users.when(
-            skipLoadingOnReload: true,
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, _) => Center(
-              child: TestId(
-                'user-list-error',
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text('사용자를 불러오지 못했습니다.'),
-                    const SizedBox(height: 12),
-                    OutlinedButton(
-                      onPressed: () => ref.invalidate(usersProvider(_query)),
-                      child: const Text('다시 시도'),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            data: (all) {
-              final list = all.where((user) => user.hasBankAccount).toList();
-              if (list.isEmpty) {
-                return const Center(
-                  child: TestId('user-list-empty', child: Text('검색 결과가 없습니다.')),
-                );
-              }
-              return TestId(
-                'users-list',
-                child: ListView.separated(
-                  itemCount: list.length,
-                  separatorBuilder: (_, __) => const Divider(height: 1),
-                  itemBuilder: (context, i) => _UserTile(user: list[i]),
-                ),
-              );
-            },
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _UserTile extends ConsumerWidget {
-  const _UserTile({required this.user});
-
-  final UserSummary user;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return TestId(
-      'user-list-item-${user.id}',
-      child: ListTile(
-        leading: InitialAvatar(user.fullName),
-        title: Text(user.fullName, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Text('@${user.username}'),
-        onTap: () =>
-            ref.read(createTransactionProvider.notifier).selectReceiver(user),
-      ),
-    );
-  }
-}
 
 // ---- Step 2: amount and note -----------------------------------------------
 

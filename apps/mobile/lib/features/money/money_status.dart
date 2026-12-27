@@ -5,6 +5,7 @@ import '../../core/session.dart';
 import '../../core/test_id.dart';
 import '../bank_accounts/bank_accounts_controller.dart';
 import '../bank_transfers/bank_transfers_controller.dart';
+import '../loans/loans_controller.dart';
 import '../transactions/transaction_feed_controller.dart';
 
 /// Whether the money on the screens is what the server has.
@@ -26,7 +27,7 @@ enum MoneyStatus {
 }
 
 /// Reads the money again: the user's total, the bank accounts, the deposit and
-/// withdrawal history, and the transaction lists. Each part that could be read is
+/// withdrawal history, the loans, and the transaction lists. Each part that could be read is
 /// shown; the status is [MoneyStatus.fresh] only when all of them could.
 class MoneyStatusController extends Notifier<MoneyStatus> {
   Future<bool>? _running;
@@ -79,6 +80,7 @@ class MoneyStatusController extends Notifier<MoneyStatus> {
       ref.read(sessionProvider.notifier).refreshUser(),
       ref.read(bankAccountsProvider.notifier).reload(),
       if (ref.exists(bankTransfersProvider)) ref.read(bankTransfersProvider.notifier).refresh(),
+      if (ref.exists(loansProvider)) ref.read(loansProvider.notifier).refresh(),
       for (final feed in TransactionFeed.values)
         if (ref.exists(transactionFeedProvider(feed)))
           ref.read(transactionFeedProvider(feed).notifier).refresh(),

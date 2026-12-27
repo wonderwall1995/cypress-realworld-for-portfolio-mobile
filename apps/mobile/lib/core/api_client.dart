@@ -571,6 +571,113 @@ class ApiClient {
     }
   }
 
+  /// Runs a request and turns its failures into [ApiException].
+  Future<T> _ask<T>(Future<T> Function() send) async {
+    try {
+      return await send();
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    } on TypeError catch (e) {
+      throw ApiException.badResponse(e);
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> _getList(String path, String key) =>
+      _ask(() async {
+        final response = await dio.get<Map<String, dynamic>>(path);
+        return (response.data![key] as List<dynamic>)
+            .cast<Map<String, dynamic>>()
+            .toList();
+      });
+
+  /// The loan products and banks to choose from: `{products: [...], banks: [...]}`.
+  Future<Map<String, dynamic>> getLoanOptions() => _ask(() async {
+    final response = await dio.get<Map<String, dynamic>>('/loans/options');
+    return response.data!;
+  });
+
+  /// The signed-in user's loans, newest first.
+  Future<List<Map<String, dynamic>>> getLoans() => _getList('/loans', 'loans');
+
+  /// Takes a loan. [amount] is in whole dollars; it is paid into [bankAccountId] at
+  /// once. 400 when the product does not allow the amount.
+  Future<void> takeLoan({
+    required String product,
+    required String bankName,
+    required int termMonths,
+    required String bankAccountId,
+    required int amount,
+  }) => _ask(
+    () => dio.post<Object>(
+      '/loans',
+      data: {
+        'product': product,
+        'bankName': bankName,
+        'termMonths': termMonths,
+        'bankAccountId': bankAccountId,
+        'amount': amount,
+      },
+    ),
+  );
+
+  /// The repayments of one loan, newest first.
+  Future<List<Map<String, dynamic>>> getLoanRepayments(String loanId) =>
+      _getList('/loans/$loanId/repayments', 'repayments');
+
+  /// Pays back whole dollars from [bankAccountId]. 400 for more than what is owed,
+  /// or when the account does not hold enough.
+  Future<void> repayLoan(
+    String loanId, {
+    required String bankAccountId,
+    required int amount,
+  }) => _ask(
+    () => dio.post<Object>(
+      '/loans/$loanId/repayments',
+      data: {'bankAccountId': bankAccountId, 'amount': amount},
+    ),
+  );
+
+  /// The signed-in user's automatic transfers, newest first.
+  Future<List<Map<String, dynamic>>> getAutoTransfers() =>
+      _getList('/autoTransfers', 'autoTransfers');
+
+  /// The runs of one automatic transfer, the newest day first.
+  Future<List<Map<String, dynamic>>> getAutoTransferRuns(String id) =>
+      _getList('/autoTransfers/$id/runs', 'runs');
+
+  /// Registers an automatic transfer: to a member ([receiverId] and [toAccountId]) or
+  /// to a loan ([loanId]). The [password] is asked here only, not at every run.
+  Future<void> createAutoTransfer({
+    required String fromAccountId,
+    required int amount,
+    required int dayOfMonth,
+    required String password,
+    String? receiverId,
+    String? toAccountId,
+    String? loanId,
+    String memo = '',
+  }) => _ask(
+    () => dio.post<Object>(
+      '/autoTransfers',
+      data: {
+        'kind': loanId == null ? 'transfer' : 'loan',
+        'fromAccountId': fromAccountId,
+        'amount': amount,
+        'dayOfMonth': dayOfMonth,
+        'password': password,
+        if (loanId == null) ...{
+          'receiverId': receiverId,
+          'toAccountId': toAccountId,
+          'memo': memo,
+        } else
+          'loanId': loanId,
+      },
+    ),
+  );
+
+  Future<void> cancelAutoTransfer(String id) =>
+      _ask(() => dio.delete<Object>('/autoTransfers/$id'));
+
   /// Saves the user's own profile. The server answers 204. [userId] must be the
   /// signed-in user's id (403 for another one).
   /// [defaultPrivacyLevel] is `public` or `private` (the server refuses `contacts`).
