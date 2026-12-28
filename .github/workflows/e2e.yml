@@ -1,0 +1,136 @@
+# main 대상 PR마다 Android 에뮬레이터에서 tests/e2e 를 돌린다. 서버와 DB는 웹 저장소의 main 을 받아 같은 작업 안에서 띄운다.
+name: E2E
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: # 이 작업에서만 쓰고 버리는 DB. 값은 웹 저장소의 .env.example 과 같다
+          POSTGRES_USER: rwa
+          POSTGRES_PASSWORD: rwa_local_pw
+          POSTGRES_DB: rwa
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U rwa -d rwa"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      HUSKY: 0
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: 0
+      FLUTTER_ARCHIVE: flutter_linux_3.35.6-stable.tar.xz # release.yml 과 같다
+      FLUTTER_SHA256: 87493b72916f12054176c2a8bbf9547fe63cb5754bdddfe300219d9b57e626af
+      AVD_IMAGE: system-images;android-33;google_apis;x86_64
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: wonderwall1995/cypress-realworld-for-portfolio
+          ref: main
+          path: web
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 12.23.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: 서버와 DB (웹 저장소)
+        working-directory: web
+        run: |
+          corepack pnpm install --frozen-lockfile
+          cp .env.example .env
+          corepack pnpm --filter @rwa/api exec prisma generate
+          corepack pnpm --filter @rwa/api exec dotenv -e ../../.env -- prisma migrate deploy
+          nohup corepack pnpm --filter @rwa/api exec dotenv -e ../../.env -- ts-node --files src/app.ts > "$RUNNER_TEMP/api.log" 2>&1 &
+          for i in $(seq 1 60); do
+            [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:7202/api/checkAuth)" = 401 ] && exit 0
+            sleep 3
+          done
+          cat "$RUNNER_TEMP/api.log"
+          exit 1
+
+      - name: 판정용 읽기 전용 DB 사용자 (tests/e2e/README.md 4번)
+        env:
+          PGPASSWORD: rwa_local_pw
+        run: |
+          psql -h 127.0.0.1 -U rwa -d rwa -v ON_ERROR_STOP=1 <<'SQL'
+          create role e2e_reader login password 'e2e_reader_ci' nosuperuser nocreatedb nocreaterole;
+          alter role e2e_reader set default_transaction_read_only = on;
+          grant connect on database rwa to e2e_reader;
+          grant usage on schema public to e2e_reader;
+          grant select ("id", "username") on public.users to e2e_reader;
+          grant select ("id", "userId", "visible", "balance") on public.bank_accounts to e2e_reader;
+          grant select ("id", "userId") on public.bank_transfers to e2e_reader;
+          grant select ("id", "senderId", "receiverId") on public.transactions to e2e_reader;
+          SQL
+
+      - name: 시험 도구
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm test:generate
+          printf 'E2E_API_URL=http://127.0.0.1:7202\nE2E_DATABASE_URL=postgresql://e2e_reader:e2e_reader_ci@127.0.0.1:5432/rwa\n' > tests/e2e/.env
+
+      - name: Flutter (공식 파일을 받아 해시를 확인한다)
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSLO --retry 3 "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/$FLUTTER_ARCHIVE"
+          echo "$FLUTTER_SHA256  $FLUTTER_ARCHIVE" | sha256sum --check
+          tar -xf "$FLUTTER_ARCHIVE"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+
+      - name: debug 앱 빌드
+        run: |
+          echo 'API_BASE_URL=http://10.0.2.2:7202/api' > .env
+          (cd apps/mobile && flutter pub get --enforce-lockfile)
+          pnpm build
+
+      - name: 에뮬레이터 (Android 13)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$tools/sdkmanager" --install "$AVD_IMAGE" emulator platform-tools > /dev/null || true
+          echo no | "$tools/avdmanager" create avd -n pixel -k "$AVD_IMAGE" -d pixel
+          echo 'hw.keyboard=yes' >> "$ANDROID_AVD_HOME/pixel.avd/config.ini"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd pixel -memory 4096 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          timeout 600 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { cat "$RUNNER_TEMP/emulator.log"; exit 1; }
+          adb install -r apps/mobile/build/app/outputs/flutter-apk/app-debug.apk
+
+      - run: pnpm test
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: e2e-failure
+          path: |
+            tests/e2e/logs/
+            ${{ runner.temp }}/api.log
+          if-no-files-found: ignore
+          retention-days: 7
