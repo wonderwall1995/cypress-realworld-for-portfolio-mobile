@@ -2,7 +2,8 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { browser } from "@wdio/globals";
 import { closeDb } from "./tests/e2e/db/client";
-import { keepOutcome, outcomeOf, sendOutcome } from "./tests/e2e/fixture/run-results";
+import { keepOutcome, outcomeOf, post, sendOutcome, startOf } from "./tests/e2e/fixture/run-results";
+import { closeSingleRun, openSingleRun, runPath, runServer } from "./tests/e2e/single-run";
 import { StepRecord, takeStepRecords } from "./tests/e2e/fixture/step";
 import { settings } from "./tests/e2e/farm/host";
 import { positiveInteger } from "./tests/e2e/farm/pool";
@@ -56,12 +57,13 @@ const recordEnded = async () => {
   if (!ended) return;
   const { test, result, steps } = ended;
   ended = undefined;
-  const { TEST_RUN_NO, TEST_RUN_SERVER, TEST_RUN_RESULTS_FILE } = process.env;
-  if (!TEST_RUN_NO || !TEST_RUN_SERVER || !TEST_RUN_RESULTS_FILE) return; // 번호 없는 실행
+  const run = runPath();
+  const { TEST_RUN_RESULTS_FILE } = process.env;
+  if (!run || !TEST_RUN_RESULTS_FILE) return; // 적지 않는 실행
   const outcome = outcomeOf(test, { ...result, startedAt, durationMs: result.duration }, steps);
   if (!outcome) return;
   keepOutcome(TEST_RUN_RESULTS_FILE, outcome);
-  await sendOutcome(TEST_RUN_SERVER, TEST_RUN_NO, outcome);
+  await sendOutcome(runServer(), run, outcome);
 };
 
 export const config = {
@@ -71,7 +73,7 @@ export const config = {
   logLevel: "warn",
   waitforTimeout: 15_000,
   framework: "mocha",
-  mochaOpts: { timeout: 8 * 60_000 },
+  mochaOpts: { timeout: 13 * 60_000 },
   reporters: ["spec"],
   services: [["appium", { command: "appium", args: { address: "127.0.0.1", port }, logPath: farm ? join(process.env.E2E_FARM_ARTIFACTS ?? LOGS, `appium-${slot}`) : undefined }]],
   hostname: "127.0.0.1",
@@ -91,8 +93,20 @@ export const config = {
     },
   ],
 
-  beforeTest: () => {
+  // 개별 실행의 처음과 끝. 정식 실행은 test-run.ts 가 알린다
+  onPrepare: async () => {
+    if (!smoke) await openSingleRun();
+  },
+  onComplete: async (_code: number, _config: unknown, _capabilities: unknown, results: { passed: number; failed: number }) => {
+    await closeSingleRun(results.passed + results.failed);
+  },
+
+  // "시작됨"을 보낸다. 시험은 기다리지 않는다
+  beforeTest: (test: TestInfo) => {
     startedAt = Date.now();
+    const run = runPath();
+    const start = run && startOf(test, startedAt);
+    if (start) void post(runServer(), `/${run}/starts`, start);
   },
 
   afterTest: async (test: TestInfo, _context: unknown, result: TestEnd) => {

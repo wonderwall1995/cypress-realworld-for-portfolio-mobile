@@ -2,7 +2,7 @@
 // 웹의 starter.spec.ts, finisher.spec.ts, test-run-reporter.ts 의 자리다. 규칙은 웹 저장소의 docs/fixture-prisma-guide.md 를 따른다.
 // - 전체만 돌린다. 일부만 돌리려면 pnpm test --spec 003 을 쓴다 (번호를 받지 않는다).
 // - 실패한 시험이 있어도 끝까지 돌았으면 finish 다. 중간에 멈추면 block 이다 (그 번호는 무효가 된다).
-// - 결과는 시험이 하나 끝날 때마다 wdio.conf.ts 가 보낸다 (신호를 겸한다. 10분 동안 없으면 서버가 block 으로 바꾼다).
+// - 결과는 시험이 하나 끝날 때마다 wdio.conf.ts 가 보낸다 (신호를 겸한다. 15분 동안 없으면 서버가 block 으로 바꾼다).
 // - 번호를 받은 뒤에는 무엇이 잘못돼도 finish 나 block 으로 끝낸다 (열린 채 두면 웹까지 기다린다).
 // - 끝나기 직전에 결과를 모두 한 번 더 보낸다. 하나라도 저장되지 않으면 finish 대신 block 이다 (빠진 결과는 믿을 수 없다).
 import { spawn, spawnSync } from "node:child_process";
@@ -98,7 +98,7 @@ const tell = async (event: "finish" | "block") => {
   console.log(
     answer?.ok
       ? `실행 번호 ${run.runNo}: ${event === "finish" ? "끝까지 돌았음" : "중간에 멈춤 (block)"}`
-      : `실행 번호 ${run.runNo}: ${event} 를 알리지 못했습니다. 서버가 10분 뒤에 block 으로 바꿉니다.`
+      : `실행 번호 ${run.runNo}: ${event} 를 알리지 못했습니다. 서버가 15분 뒤에 block 으로 바꿉니다.`
   );
   // 실행하는 동안 서버가 바뀌었으면 끝의 답에 경고가 있다
   if (answer?.ok) showWarnings((await answer.json().catch(() => undefined))?.warnings);
