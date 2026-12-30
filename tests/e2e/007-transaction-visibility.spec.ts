@@ -98,7 +98,8 @@ describe("7. 거래 공개 범위", () => {
     await expectScreen("home");
     await openAllTransactions();
     await byId(`${ROW}${open.id}`).waitForDisplayed();
-    await byId(`${ROW}${deposits.C}`).waitForDisplayed(); // 비공개 거래보다 오래된 내 입금까지 보인다
+    await expectHiddenOnScreen(`${ROW}${secret.id}`);
+    await scrollTo(`${ROW}${deposits.C}`); // 비공개 거래보다 오래된 내 입금까지 보인다
     await expectHiddenOnScreen(`${ROW}${secret.id}`);
     //    서버: 같은 C가 그 거래를 직접 열어도 없는 거래와 같다 (404). 공개 거래는 열 수 있다 (200)
     expect((await C.api.get(`/api/transactions/${secret.id}`)).status()).toBe(404);
@@ -126,8 +127,7 @@ describe("7. 거래 공개 범위", () => {
     await signIn(B.user);
     await expectScreen("home");
     await openMyTransactions();
-    await byId(`${ROW}${open.id}`).waitForDisplayed();
-    await byId(`${ROW}${secret.id}`).waitForDisplayed();
+    for (const id of [open.id, secret.id]) await scrollTo(`${ROW}${id}`);
 
     // 웹에만 (007): 거래의 주소를 직접 열기. 앱에는 주소로 여는 길이 없다
   });

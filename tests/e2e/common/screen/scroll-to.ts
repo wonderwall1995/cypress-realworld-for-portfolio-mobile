@@ -1,15 +1,15 @@
 import { driver } from "@wdio/globals";
 import { byId } from "./find";
 
-const SWIPES = 40; // 한 방향으로 이만큼 밀어 본다 (계좌 60개의 끝까지 간다)
+const SWIPES = 54; // 한 방향으로 이만큼 밀어 본다 (계좌 60개의 끝까지 간다)
 
 const swipe = async (direction: "down" | "up") => {
   const { width, height } = await driver.getWindowSize();
   await driver.execute("mobile: scrollGesture", {
     left: Math.round(width * 0.1),
-    top: Math.round(height * 0.4), // 홈의 고정된 필터 아래에서 시작한다 (그 위에서 시작하면 목록이 움직이지 않는다)
+    top: Math.round(height * 0.5), // 홈의 고정된 필터 아래에서 시작한다 (그 위에서 시작하면 목록이 움직이지 않는다. 720x1280 에서 필터는 높이의 42%에서 끝난다)
     width: Math.round(width * 0.8),
-    height: Math.round(height * 0.4),
+    height: Math.round(height * 0.3),
     direction,
     percent: 1,
   });

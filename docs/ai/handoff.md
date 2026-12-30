@@ -1,5 +1,20 @@
 # 인수인계
 
+## 2026-12-31 Claude — REQ-0009 005·007 스크롤 수정을 main에 적용
+
+- 작업·세션: [REQ-0009](tasks/REQ-0009/README.md), [세션](tasks/REQ-0009/sessions/2026-12-30_183759_UTC_claude_19d1fe51.md).
+- 목표: PR #9의 스크롤 수정만 main에 적용한다.
+- 작업 폴더·브랜치·기준 커밋: worktree, `fix/e2e-scroll-main`, main `e2e3ecb`.
+- 진행 상태: 수정 완료, main 대상 PR.
+- 결정 사항: DEC-0001. 대출·자동이체(PR #8)는 넣지 않는다.
+- 완료한 변경: `scroll-to.ts`의 미는 구역, 005·007의 거래 찾기, 문서.
+- 미커밋 파일·사용자 기존 변경: `docs/ai/verification.json`이 있으면 커밋하지 않는다.
+- 검증 명령·결과: 타입·머리말·팜 분배 회귀 통과. harness verify는 기존 Node 의존성 취약점으로 실패, Dart 분석 미지원.
+- 미검증 항목·제약: main 기준 720x1280 단말 재실행. PR의 Android E2E는 기록 시점에 실행 전.
+- 시도했지만 안 된 것: 없음.
+- 남은 작업: PR의 E2E 확인과 병합(사용자). 병합 뒤 PR #9 정리.
+- 다음 시작점: PR의 E2E 결과.
+
 ## 2026-12-31 Claude — REQ-0008 테스트 시작 기록
 
 - 작업·세션: [REQ-0008](tasks/REQ-0008/README.md), [세션](tasks/REQ-0008/sessions/2026-12-30_143407_UTC_claude_d10b346c.md).
