@@ -1,5 +1,20 @@
 # 인수인계
 
+## 2026-12-31 Claude — REQ-0010 0.103.1 시험판 릴리즈
+
+- 작업·세션: [REQ-0010](tasks/REQ-0010/README.md), [세션](tasks/REQ-0010/sessions/2026-12-30_185035_UTC_claude_3e785b03.md).
+- 목표: 0.103.1 시험판 APK 공개.
+- 작업 폴더·브랜치·기준 커밋: worktree, `chore/release-0.103.1`, main `2ca1606`.
+- 진행 상태: 버전 올림, main 직접 푸시.
+- 결정 사항: 앱 코드는 0.103.0과 같다. PR #8은 비교분석용이라 넣지 않는다.
+- 완료한 변경: `package.json` 버전.
+- 미커밋 파일·사용자 기존 변경: 없음.
+- 검증 명령·결과: `apps/mobile` 차이 0건. 로컬 검사 미실행.
+- 미검증 항목·제약: 기록 시점에 release 워크플로 실행 전. E2E 미실행, APK 설치 미확인.
+- 시도했지만 안 된 것: 없음.
+- 남은 작업: 워크플로와 Releases 확인.
+- 다음 시작점: `gh run list --workflow release`.
+
 ## 2026-12-31 Claude — REQ-0009 005·007 스크롤 수정을 main에 적용
 
 - 작업·세션: [REQ-0009](tasks/REQ-0009/README.md), [세션](tasks/REQ-0009/sessions/2026-12-30_183759_UTC_claude_19d1fe51.md).
