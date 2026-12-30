@@ -77,16 +77,34 @@ export const keptOutcomes = (file: string): TestOutcome[] =>
         .map((line) => JSON.parse(line))
     : [];
 
-/** 보낸다. 서버가 그 결과를 가졌으면(지금 저장했거나 전에 저장했으면) true */
-export const sendOutcome = async (server: string, runNo: number | string, outcome: TestOutcome) =>
-  fetch(`${server}/api/testRuns/${runNo}/results`, {
+/** 시험이 시작할 때 아는 것. 번호로 시작하지 않는 파일이면 undefined */
+export const startOf = (test: { title: string; file: string }, startedAt: number) => {
+  const testCase = labelOf(test.file);
+  if (!testCase) return undefined;
+  return {
+    platform: "app" as const,
+    testCase,
+    name: test.title.slice(0, 200),
+    file: basename(test.file),
+    attempt: 1,
+    startedAt: new Date(startedAt).toISOString(),
+  };
+};
+
+/** 서버의 testRuns 아래로 보낸다. 서버가 받았으면 그 답, 아니면 undefined */
+export const post = async (server: string, path: string, body: object): Promise<any> =>
+  fetch(`${server}/api/testRuns${path}`, {
     method: "POST",
     headers: {
       "content-type": "application/json",
       authorization: `Bearer ${process.env.TEST_RUN_SECRET ?? ""}`,
     },
-    body: JSON.stringify(outcome),
+    body: JSON.stringify(body),
     signal: AbortSignal.timeout(15_000),
   })
-    .then((answer) => answer.ok)
-    .catch(() => false);
+    .then((answer) => (answer.ok ? answer.json() : undefined))
+    .catch(() => undefined);
+
+/** 결과를 보낸다. run: 실행 번호, 또는 개별 실행의 "single/3". 서버가 그 결과를 가졌으면(지금 저장했거나 전에 저장했으면) true */
+export const sendOutcome = async (server: string, run: number | string, outcome: TestOutcome) =>
+  (await post(server, `/${run}/results`, outcome)) !== undefined;
