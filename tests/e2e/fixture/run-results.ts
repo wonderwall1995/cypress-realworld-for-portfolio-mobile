@@ -105,6 +105,6 @@ export const post = async (server: string, path: string, body: object): Promise<
     .then((answer) => (answer.ok ? answer.json() : undefined))
     .catch(() => undefined);
 
-/** 결과를 보낸다. run: 실행 번호, 또는 개별 실행의 "single/3". 서버가 그 결과를 가졌으면(지금 저장했거나 전에 저장했으면) true */
-export const sendOutcome = async (server: string, run: number | string, outcome: TestOutcome) =>
-  (await post(server, `/${run}/results`, outcome)) !== undefined;
+/** 보낸다. 서버가 그 결과를 가졌으면(지금 저장했거나 전에 저장했으면) true */
+export const sendOutcome = async (server: string, runNo: number | string, outcome: TestOutcome) =>
+  (await post(server, `/${runNo}/results`, outcome)) !== undefined;

@@ -15,13 +15,13 @@
 - 남은 작업: PR의 E2E 확인과 병합(사용자). 병합 뒤 PR #9 정리.
 - 다음 시작점: PR의 E2E 결과.
 
-## 2026-12-31 Claude — REQ-0008 테스트 시작·개별 실행 기록
+## 2026-12-31 Claude — REQ-0008 테스트 시작 기록
 
 - 작업·세션: [REQ-0008](tasks/REQ-0008/README.md), [세션](tasks/REQ-0008/sessions/2026-12-30_143407_UTC_claude_d10b346c.md).
-- 목표: 테스트 시작·개별 실행 기록, 제한 시간 13분.
+- 목표: 테스트 시작 기록, 제한 시간 13분.
 - 진행 상태: 구현 완료, main 대상 PR. 기준 main 5f94f75.
 - 결정 사항: DEC-0002.
-- 완료한 변경: wdio.conf.ts, tests/e2e/single-run.ts, 결과 전송, spec 머리말.
+- 완료한 변경: wdio.conf.ts, 결과 전송, spec 머리말.
 - 미커밋 파일·사용자 기존 변경: docs/ai/verification.json이 있으면 커밋하지 않는다.
 - 검증 명령·결과: test:types·spec 머리말 검사·팜 분배 회귀 통과, 웹 API로 전송 확인. harness verify는 기존 보안 발견·미지원으로 실패.
 - 미검증 항목·제약: Android 단말 실행.
